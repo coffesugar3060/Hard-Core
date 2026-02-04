@@ -4,6 +4,14 @@
 A modern web application for self-challenge enthusiasts. Users spin a roulette wheel to receive random daily tasks with various categories and intensity levels. Features include task completion tracking, history, statistics, and a timer for timed tasks.
 
 ## Recent Changes
+- **Feb 4, 2026**: Post-task questionnaire and hit counter
+  - Added 3-question post-task questionnaire:
+    - Q1: "Did you touch/masturbate?" → Yes = 1 penalty task
+    - Q2: "Did you cum?" → Yes = 2 penalty tasks
+    - Q3: "Are your balls red?" → Yes = session done, No = continue
+  - Hit counter for striking tasks (punching, slapping, flicking)
+  - Penalty task system with enforced completion (no skip)
+  - Session completion flow with restart option
 - **Feb 4, 2026**: Initial MVP implementation
   - Animated roulette wheel with 7 task categories
   - Task cards with timers, ratings, and completion tracking
