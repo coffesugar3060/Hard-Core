@@ -1,4 +1,14 @@
-import type { Task, CompletedTask, UserStats, InsertCompletedTask, TaskCategoryType } from "@shared/schema";
+import type { 
+  Task, 
+  CompletedTask, 
+  UserStats, 
+  InsertCompletedTask, 
+  TaskCategoryType,
+  MarathonResult,
+  InsertMarathonResult,
+  MarathonLeaderboardEntry,
+  MarathonTypeValue
+} from "@shared/schema";
 import { TASK_DATABASE } from "./tasks";
 import { randomUUID } from "crypto";
 
@@ -8,16 +18,21 @@ export interface IStorage {
   getHistory(): Promise<CompletedTask[]>;
   addToHistory(entry: InsertCompletedTask): Promise<CompletedTask>;
   getStats(): Promise<UserStats>;
+  getMarathonHistory(): Promise<MarathonResult[]>;
+  addMarathonResult(entry: InsertMarathonResult): Promise<MarathonResult>;
+  getMarathonLeaderboard(type: MarathonTypeValue): Promise<MarathonLeaderboardEntry[]>;
 }
 
 export class MemStorage implements IStorage {
   private tasks: Map<string, Task>;
   private history: CompletedTask[];
+  private marathonHistory: MarathonResult[];
   private stats: UserStats;
 
   constructor() {
     this.tasks = new Map();
     this.history = [];
+    this.marathonHistory = [];
     this.stats = {
       totalTasksCompleted: 0,
       favoriteCategory: null,
@@ -110,6 +125,55 @@ export class MemStorage implements IStorage {
 
   async getStats(): Promise<UserStats> {
     return { ...this.stats };
+  }
+
+  async getMarathonHistory(): Promise<MarathonResult[]> {
+    return [...this.marathonHistory].sort(
+      (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
+    );
+  }
+
+  async addMarathonResult(entry: InsertMarathonResult): Promise<MarathonResult> {
+    let score = entry.hits;
+    
+    if (entry.tiedBalls) {
+      score += 2;
+    }
+    
+    if (entry.hadPenalty) {
+      score -= entry.tiedBalls ? 1 : 2;
+    }
+    
+    score = Math.max(0, score);
+
+    const result: MarathonResult = {
+      id: randomUUID(),
+      type: entry.type,
+      hits: entry.hits,
+      durationSeconds: entry.durationSeconds,
+      tiedBalls: entry.tiedBalls,
+      hadPenalty: entry.hadPenalty,
+      completedAt: new Date().toISOString(),
+      score,
+    };
+
+    this.marathonHistory.push(result);
+    return result;
+  }
+
+  async getMarathonLeaderboard(type: MarathonTypeValue): Promise<MarathonLeaderboardEntry[]> {
+    return this.marathonHistory
+      .filter(m => m.type === type)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map(m => ({
+        id: m.id,
+        type: m.type,
+        hits: m.hits,
+        durationSeconds: m.durationSeconds,
+        score: m.score,
+        completedAt: m.completedAt,
+      }));
   }
 }
 

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCompletedTaskSchema } from "@shared/schema";
+import { insertCompletedTaskSchema, insertMarathonResultSchema, MarathonType } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -62,6 +62,43 @@ export async function registerRoutes(
       res.json(stats);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch stats" });
+    }
+  });
+
+  app.get("/api/marathon/history", async (req, res) => {
+    try {
+      const history = await storage.getMarathonHistory();
+      res.json(history);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch marathon history" });
+    }
+  });
+
+  app.post("/api/marathon", async (req, res) => {
+    try {
+      const parsed = insertMarathonResultSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid request body", details: parsed.error });
+      }
+      
+      const result = await storage.addMarathonResult(parsed.data);
+      res.status(201).json(result);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to save marathon result" });
+    }
+  });
+
+  app.get("/api/marathon/leaderboard/:type", async (req, res) => {
+    try {
+      const typeResult = MarathonType.safeParse(req.params.type);
+      if (!typeResult.success) {
+        return res.status(400).json({ error: "Invalid marathon type" });
+      }
+      
+      const leaderboard = await storage.getMarathonLeaderboard(typeResult.data);
+      res.json(leaderboard);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch leaderboard" });
     }
   });
 

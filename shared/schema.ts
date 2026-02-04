@@ -12,8 +12,11 @@ export const TaskCategory = z.enum([
 
 export const TaskIntensity = z.enum(["easy", "medium", "hard", "extreme"]);
 
+export const MarathonType = z.enum(["endurance", "finish"]);
+
 export type TaskCategoryType = z.infer<typeof TaskCategory>;
 export type TaskIntensityType = z.infer<typeof TaskIntensity>;
+export type MarathonTypeValue = z.infer<typeof MarathonType>;
 
 export interface Task {
   id: string;
@@ -33,6 +36,26 @@ export interface CompletedTask {
   rating: number;
 }
 
+export interface MarathonResult {
+  id: string;
+  type: MarathonTypeValue;
+  hits: number;
+  durationSeconds: number;
+  tiedBalls: boolean;
+  hadPenalty: boolean;
+  completedAt: string;
+  score: number;
+}
+
+export interface MarathonLeaderboardEntry {
+  id: string;
+  type: MarathonTypeValue;
+  hits: number;
+  durationSeconds: number;
+  score: number;
+  completedAt: string;
+}
+
 export interface UserStats {
   totalTasksCompleted: number;
   favoriteCategory: TaskCategoryType | null;
@@ -46,7 +69,16 @@ export const insertCompletedTaskSchema = z.object({
   rating: z.number().min(1).max(5),
 });
 
+export const insertMarathonResultSchema = z.object({
+  type: MarathonType,
+  hits: z.number().min(0),
+  durationSeconds: z.number().min(0),
+  tiedBalls: z.boolean(),
+  hadPenalty: z.boolean(),
+});
+
 export type InsertCompletedTask = z.infer<typeof insertCompletedTaskSchema>;
+export type InsertMarathonResult = z.infer<typeof insertMarathonResultSchema>;
 
 export const users = null;
 export const insertUserSchema = z.object({

@@ -4,6 +4,16 @@
 A modern web application for self-challenge enthusiasts. Users spin a roulette wheel to receive random daily tasks with various categories and intensity levels. Features include task completion tracking, history, statistics, and a timer for timed tasks.
 
 ## Recent Changes
+- **Feb 4, 2026**: Marathon challenges
+  - Two marathon types:
+    - "Beat Until You Can't" (endurance) - No cumming allowed
+    - "Beat Until You Cum" (finish) - Must cum hands-free to complete
+  - Stopwatch for timing
+  - Self-counted hits with input after stopping
+  - Tied balls bonus (+2 points, reduced penalty)
+  - Honesty questionnaire with penalty system
+  - Leaderboards for each marathon type
+  - Marathon history saved and displayed on History page
 - **Feb 4, 2026**: Post-task questionnaire and hit counter
   - Added 3-question post-task questionnaire:
     - Q1: "Did you touch/masturbate?" → Yes = 1 penalty task
@@ -37,6 +47,9 @@ A modern web application for self-challenge enthusiasts. Users spin a roulette w
   - `GET /api/stats` - Get user statistics
   - `GET /api/history` - Get completed tasks history
   - `POST /api/history` - Add completed task with rating
+  - `GET /api/marathon/history` - Get marathon history
+  - `POST /api/marathon` - Save marathon result
+  - `GET /api/marathon/leaderboard/:type` - Get marathon leaderboard
 
 ### Shared (shared/)
 - TypeScript types and Zod schemas for type safety

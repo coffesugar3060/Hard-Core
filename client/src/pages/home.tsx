@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Zap, History, Sparkles, AlertTriangle } from "lucide-react";
+import { Zap, History, Sparkles, AlertTriangle, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { RouletteWheel } from "@/components/roulette-wheel";
 import { TaskCard } from "@/components/task-card";
@@ -150,6 +150,12 @@ export default function Home() {
                 {penaltyQueue.length} Penalty
               </Badge>
             )}
+            <Link href="/marathon">
+              <Button variant="ghost" size="sm" data-testid="link-marathon">
+                <Trophy className="w-4 h-4 mr-2" />
+                <span className="hidden sm:inline">Marathon</span>
+              </Button>
+            </Link>
             <Link href="/history">
               <Button variant="ghost" size="sm" data-testid="link-history">
                 <History className="w-4 h-4 mr-2" />
