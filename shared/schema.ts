@@ -66,7 +66,7 @@ export interface UserStats {
 
 export const insertCompletedTaskSchema = z.object({
   taskId: z.string(),
-  rating: z.number().min(1).max(5),
+  rating: z.number().min(1),
 });
 
 export const insertMarathonResultSchema = z.object({

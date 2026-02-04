@@ -8,12 +8,18 @@ import {
   Star,
   Play,
   Pause,
-  RotateCcw
+  RotateCcw,
+  Link2,
+  Sparkles,
+  User
 } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { HitCounter } from "./hit-counter";
 import {
   CATEGORY_COLORS,
@@ -27,7 +33,7 @@ import type { Task } from "@shared/schema";
 
 interface TaskCardProps {
   task: Task;
-  onComplete: (rating: number, hitCount?: number) => void;
+  onComplete: (rating: number, hitCount?: number, bonuses?: { tiedBalls: boolean; shavedBalls: boolean; nakedState: string }) => void;
   onSkip: () => void;
   isPenalty?: boolean;
 }
@@ -40,6 +46,10 @@ export function TaskCard({ task, onComplete, onSkip, isPenalty }: TaskCardProps)
   const [showRating, setShowRating] = useState(false);
   const [hitCount, setHitCount] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const [tiedBalls, setTiedBalls] = useState(false);
+  const [shavedBalls, setShavedBalls] = useState(false);
+  const [nakedState, setNakedState] = useState("dressed");
 
   const showHitCounter = isHittingTask(task.category) && task.reps;
 
@@ -77,6 +87,9 @@ export function TaskCard({ task, onComplete, onSkip, isPenalty }: TaskCardProps)
     setRating(0);
     setShowRating(false);
     setHitCount(0);
+    setTiedBalls(false);
+    setShavedBalls(false);
+    setNakedState("dressed");
     clearTimerInterval();
   }, [task.id, task.duration, clearTimerInterval]);
 
@@ -108,8 +121,18 @@ export function TaskCard({ task, onComplete, onSkip, isPenalty }: TaskCardProps)
     setShowRating(true);
   };
 
+  const calculateBonus = () => {
+    let bonus = 0;
+    if (tiedBalls) bonus += 2;
+    if (shavedBalls) bonus += 3;
+    if (nakedState === "pants") bonus += 1;
+    if (nakedState === "naked") bonus += 2;
+    return bonus;
+  };
+
   const submitRating = () => {
-    onComplete(rating || 3, showHitCounter ? hitCount : undefined);
+    const bonuses = { tiedBalls, shavedBalls, nakedState };
+    onComplete(rating || 3, showHitCounter ? hitCount : undefined, bonuses);
     setShowRating(false);
   };
 
@@ -119,6 +142,8 @@ export function TaskCard({ task, onComplete, onSkip, isPenalty }: TaskCardProps)
 
   const isPaused = !timerActive && !timerCompleted && timeRemaining > 0 && timeRemaining < (task.duration || 0);
   const canStart = !timerActive && !timerCompleted && timeRemaining > 0;
+
+  const totalBonus = calculateBonus();
 
   return (
     <AnimatePresence mode="wait">
@@ -241,37 +266,115 @@ export function TaskCard({ task, onComplete, onSkip, isPenalty }: TaskCardProps)
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 bg-muted rounded-lg space-y-3"
+                className="p-4 bg-muted rounded-lg space-y-4"
               >
-                <p className="text-sm font-medium text-center">
-                  Rate this experience
-                </p>
-                <div className="flex justify-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      onClick={() => setRating(star)}
-                      className="p-1 hover:scale-110 transition-transform"
-                      data-testid={`button-star-${star}`}
-                    >
-                      <Star
-                        className={`w-8 h-8 ${
-                          star <= rating
-                            ? "fill-yellow-400 text-yellow-400"
-                            : "text-muted-foreground"
-                        }`}
+                <div className="space-y-3">
+                  <p className="text-sm font-medium text-center">Bonus modifiers</p>
+                  
+                  <div className="flex items-center justify-between p-2 bg-background rounded-md">
+                    <div className="flex items-center gap-2">
+                      <Link2 className="w-4 h-4 text-primary" />
+                      <Label htmlFor="tied-bonus" className="text-sm">Balls tied?</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-green-500">+2</span>
+                      <Switch
+                        id="tied-bonus"
+                        checked={tiedBalls}
+                        onCheckedChange={setTiedBalls}
+                        data-testid="switch-tied-balls"
                       />
-                    </button>
-                  ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between p-2 bg-background rounded-md">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-primary" />
+                      <Label htmlFor="shaved-bonus" className="text-sm">Balls shaved?</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-green-500">+3</span>
+                      <Switch
+                        id="shaved-bonus"
+                        checked={shavedBalls}
+                        onCheckedChange={setShavedBalls}
+                        data-testid="switch-shaved-balls"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-2 bg-background rounded-md space-y-2">
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-primary" />
+                      <Label className="text-sm">Clothing status?</Label>
+                    </div>
+                    <RadioGroup 
+                      value={nakedState} 
+                      onValueChange={setNakedState}
+                      className="flex flex-col gap-2"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="dressed" id="dressed" data-testid="radio-dressed" />
+                        <Label htmlFor="dressed" className="text-sm font-normal">Fully dressed</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="pants" id="pants" data-testid="radio-pants" />
+                        <Label htmlFor="pants" className="text-sm font-normal">
+                          Only pants off <span className="text-green-500 text-xs">+1</span>
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="naked" id="naked" data-testid="radio-naked" />
+                        <Label htmlFor="naked" className="text-sm font-normal">
+                          Fully naked <span className="text-green-500 text-xs">+2</span>
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+
+                  {totalBonus > 0 && (
+                    <div className="text-center text-sm text-green-500 font-medium">
+                      Total bonus: +{totalBonus} to rating
+                    </div>
+                  )}
                 </div>
-                <Button 
-                  className="w-full" 
-                  onClick={submitRating}
-                  disabled={rating === 0}
-                  data-testid="button-submit-rating"
-                >
-                  Submit
-                </Button>
+
+                <div className="border-t pt-4 space-y-3">
+                  <p className="text-sm font-medium text-center">
+                    Rate this experience
+                  </p>
+                  <div className="flex justify-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => setRating(star)}
+                        className="p-1 hover:scale-110 transition-transform"
+                        data-testid={`button-star-${star}`}
+                      >
+                        <Star
+                          className={`w-8 h-8 ${
+                            star <= rating
+                              ? "fill-yellow-400 text-yellow-400"
+                              : "text-muted-foreground"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  {rating > 0 && totalBonus > 0 && (
+                    <p className="text-center text-sm text-muted-foreground">
+                      Final rating: {rating} + {totalBonus} = <span className="font-bold text-primary">{rating + totalBonus}</span>
+                    </p>
+                  )}
+                  <Button 
+                    className="w-full" 
+                    onClick={submitRating}
+                    disabled={rating === 0}
+                    data-testid="button-submit-rating"
+                  >
+                    Submit
+                  </Button>
+                </div>
               </motion.div>
             )}
           </CardContent>

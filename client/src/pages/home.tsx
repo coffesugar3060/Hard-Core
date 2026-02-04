@@ -55,9 +55,30 @@ export default function Home() {
     setAppState("task");
   };
 
-  const handleTaskComplete = (rating: number, hitCount?: number) => {
+  const handleTaskComplete = (rating: number, hitCount?: number, bonuses?: { tiedBalls: boolean; shavedBalls: boolean; nakedState: string }) => {
     if (currentTask) {
-      completeMutation.mutate({ taskId: currentTask.id, rating });
+      let totalRating = rating;
+      let bonusText = "";
+      
+      if (bonuses) {
+        if (bonuses.tiedBalls) {
+          totalRating += 2;
+          bonusText += " +2 tied";
+        }
+        if (bonuses.shavedBalls) {
+          totalRating += 3;
+          bonusText += " +3 shaved";
+        }
+        if (bonuses.nakedState === "pants") {
+          totalRating += 1;
+          bonusText += " +1 pants";
+        } else if (bonuses.nakedState === "naked") {
+          totalRating += 2;
+          bonusText += " +2 naked";
+        }
+      }
+      
+      completeMutation.mutate({ taskId: currentTask.id, rating: totalRating });
       if (hitCount !== undefined && isHittingTask(currentTask.category)) {
         setLastHitCount(hitCount);
       } else {
@@ -65,7 +86,7 @@ export default function Home() {
       }
       toast({
         title: "Task Completed!",
-        description: "Now answer a few questions.",
+        description: bonusText ? `Rating: ${rating}${bonusText} = ${totalRating}` : "Now answer a few questions.",
       });
       setAppState("questionnaire");
     }
