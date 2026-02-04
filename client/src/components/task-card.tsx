@@ -1,0 +1,283 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  Clock, 
+  Repeat, 
+  Check, 
+  X, 
+  Star,
+  Play,
+  Pause,
+  RotateCcw
+} from "lucide-react";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import {
+  CATEGORY_COLORS,
+  CATEGORY_LABELS,
+  INTENSITY_COLORS,
+  INTENSITY_LABELS,
+  formatDuration,
+} from "@/lib/tasks";
+import type { Task } from "@shared/schema";
+
+interface TaskCardProps {
+  task: Task;
+  onComplete: (rating: number) => void;
+  onSkip: () => void;
+}
+
+export function TaskCard({ task, onComplete, onSkip }: TaskCardProps) {
+  const [timerActive, setTimerActive] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState(task.duration || 0);
+  const [timerCompleted, setTimerCompleted] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [showRating, setShowRating] = useState(false);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const clearTimerInterval = useCallback(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    clearTimerInterval();
+
+    if (timerActive) {
+      intervalRef.current = setInterval(() => {
+        setTimeRemaining((prev) => {
+          if (prev <= 1) {
+            clearTimerInterval();
+            setTimerActive(false);
+            setTimerCompleted(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return clearTimerInterval;
+  }, [timerActive, clearTimerInterval]);
+
+  useEffect(() => {
+    setTimeRemaining(task.duration || 0);
+    setTimerActive(false);
+    setTimerCompleted(false);
+    setRating(0);
+    setShowRating(false);
+    clearTimerInterval();
+  }, [task.id, task.duration, clearTimerInterval]);
+
+  useEffect(() => {
+    return clearTimerInterval;
+  }, [clearTimerInterval]);
+
+  const startTimer = () => {
+    if (!task.duration) return;
+    if (timeRemaining === 0) {
+      setTimeRemaining(task.duration);
+    }
+    setTimerCompleted(false);
+    setTimeout(() => setTimerActive(true), 0);
+  };
+
+  const pauseTimer = () => {
+    setTimerActive(false);
+  };
+
+  const resetTimer = () => {
+    setTimerActive(false);
+    setTimeRemaining(task.duration || 0);
+    setTimerCompleted(false);
+  };
+
+  const handleComplete = () => {
+    setTimerActive(false);
+    setShowRating(true);
+  };
+
+  const submitRating = () => {
+    onComplete(rating || 3);
+    setShowRating(false);
+  };
+
+  const progress = task.duration 
+    ? ((task.duration - timeRemaining) / task.duration) * 100 
+    : 0;
+
+  const isPaused = !timerActive && !timerCompleted && timeRemaining > 0 && timeRemaining < (task.duration || 0);
+  const canStart = !timerActive && !timerCompleted && timeRemaining > 0;
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={task.id}
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: -20 }}
+        transition={{ duration: 0.3 }}
+        className="w-full max-w-md"
+      >
+        <Card className="border-2" style={{ borderColor: CATEGORY_COLORS[task.category] }}>
+          <CardHeader className="pb-3">
+            <div className="flex items-start justify-between gap-4 flex-wrap">
+              <CardTitle className="text-xl font-bold" data-testid="text-task-title">
+                {task.title}
+              </CardTitle>
+              <div className="flex gap-2 flex-wrap">
+                <Badge
+                  style={{ backgroundColor: CATEGORY_COLORS[task.category] }}
+                  className="text-white"
+                  data-testid="badge-category"
+                >
+                  {CATEGORY_LABELS[task.category]}
+                </Badge>
+                <Badge
+                  style={{ backgroundColor: INTENSITY_COLORS[task.intensity] }}
+                  className="text-white"
+                  data-testid="badge-intensity"
+                >
+                  {INTENSITY_LABELS[task.intensity]}
+                </Badge>
+              </div>
+            </div>
+          </CardHeader>
+          
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground" data-testid="text-task-description">
+              {task.description}
+            </p>
+
+            <div className="flex items-center gap-4 text-sm">
+              {task.reps && (
+                <div className="flex items-center gap-2 bg-muted px-3 py-2 rounded-md">
+                  <Repeat className="w-4 h-4 text-primary" />
+                  <span className="font-semibold" data-testid="text-reps">{task.reps} reps</span>
+                </div>
+              )}
+              {task.duration && (
+                <div className="flex items-center gap-2 bg-muted px-3 py-2 rounded-md">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <span className="font-semibold" data-testid="text-duration">
+                    {formatDuration(task.duration)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {task.duration && (
+              <div className="space-y-3">
+                <Progress value={progress} className="h-3" />
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-mono font-bold" data-testid="text-timer">
+                    {formatDuration(timeRemaining)}
+                  </span>
+                  <div className="flex gap-2">
+                    {canStart && !isPaused && (
+                      <Button size="sm" onClick={startTimer} data-testid="button-start-timer">
+                        <Play className="w-4 h-4 mr-1" />
+                        Start
+                      </Button>
+                    )}
+                    {isPaused && (
+                      <Button size="sm" onClick={startTimer} data-testid="button-resume-timer">
+                        <Play className="w-4 h-4 mr-1" />
+                        Resume
+                      </Button>
+                    )}
+                    {timerActive && (
+                      <Button 
+                        size="sm" 
+                        variant="secondary" 
+                        onClick={pauseTimer}
+                        data-testid="button-pause-timer"
+                      >
+                        <Pause className="w-4 h-4 mr-1" />
+                        Pause
+                      </Button>
+                    )}
+                    {(timerActive || timerCompleted || isPaused) && (
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={resetTimer}
+                        data-testid="button-reset-timer"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {showRating && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-4 bg-muted rounded-lg space-y-3"
+              >
+                <p className="text-sm font-medium text-center">
+                  Rate this experience
+                </p>
+                <div className="flex justify-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      onClick={() => setRating(star)}
+                      className="p-1 hover:scale-110 transition-transform"
+                      data-testid={`button-star-${star}`}
+                    >
+                      <Star
+                        className={`w-8 h-8 ${
+                          star <= rating
+                            ? "fill-yellow-400 text-yellow-400"
+                            : "text-muted-foreground"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <Button 
+                  className="w-full" 
+                  onClick={submitRating}
+                  disabled={rating === 0}
+                  data-testid="button-submit-rating"
+                >
+                  Submit
+                </Button>
+              </motion.div>
+            )}
+          </CardContent>
+
+          {!showRating && (
+            <CardFooter className="flex gap-3">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={onSkip}
+                data-testid="button-skip"
+              >
+                <X className="w-4 h-4 mr-2" />
+                Skip
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleComplete}
+                data-testid="button-complete"
+              >
+                <Check className="w-4 h-4 mr-2" />
+                Complete
+              </Button>
+            </CardFooter>
+          )}
+        </Card>
+      </motion.div>
+    </AnimatePresence>
+  );
+}

@@ -2,59 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/* LIGHT MODE - Dark aggressive theme */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
-  --background: 0 0% 100%;
+  --background: 0 0% 98%;
   --foreground: 0 0% 10%;
-  --border: 0 0% 91%;
-  --card: 0 0% 98%;
+  --border: 0 0% 88%;
+  --card: 0 0% 100%;
   --card-foreground: 0 0% 10%;
-  --card-border: 0 0% 95%;
+  --card-border: 0 0% 92%;
   --sidebar: 0 0% 96%;
   --sidebar-foreground: 0 0% 10%;
-  --sidebar-border: 0 0% 93%;
-  --sidebar-primary: 0 84% 35%;
-  --sidebar-primary-foreground: 0 0% 98%;
+  --sidebar-border: 0 0% 90%;
+  --sidebar-primary: 0 72% 51%;
+  --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 0 0% 92%;
   --sidebar-accent-foreground: 0 0% 10%;
-  --sidebar-ring: 0 84% 35%;
-  --popover: 0 0% 94%;
+  --sidebar-ring: 0 72% 51%;
+  --popover: 0 0% 100%;
   --popover-foreground: 0 0% 10%;
-  --popover-border: 0 0% 91%;
-  --primary: 0 84% 35%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 90%;
-  --secondary-foreground: 0 0% 10%;
-  --muted: 0 4% 88%;
-  --muted-foreground: 0 0% 35%;
-  --accent: 0 8% 92%;
-  --accent-foreground: 0 0% 10%;
-  --destructive: 0 84% 35%;
-  --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 80%;
-  --ring: 0 84% 35%;
-  --chart-1: 0 70% 40%;
-  --chart-2: 15 75% 42%;
-  --chart-3: 30 68% 45%;
-  --chart-4: 350 72% 38%;
-  --chart-5: 10 80% 35%;
-  --font-sans: Open Sans, sans-serif;
+  --popover-border: 0 0% 90%;
+  --primary: 0 72% 51%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 92%;
+  --secondary-foreground: 0 0% 20%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 45%;
+  --accent: 24 100% 50%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 0 0% 82%;
+  --ring: 0 72% 51%;
+  --chart-1: 0 72% 51%;
+  --chart-2: 24 100% 50%;
+  --chart-3: 45 93% 47%;
+  --chart-4: 280 65% 60%;
+  --chart-5: 200 70% 50%;
+  --font-sans: 'Inter', sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-mono: 'JetBrains Mono', monospace;
   --radius: .5rem;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.02);
+  --shadow-xs: 0px 2px 2px 0px hsl(0 0% 0% / 0.03);
+  --shadow-sm: 0px 2px 4px 0px hsl(0 0% 0% / 0.04), 0px 1px 2px -1px hsl(0 0% 0% / 0.03);
+  --shadow: 0px 4px 6px -1px hsl(0 0% 0% / 0.05), 0px 2px 4px -2px hsl(0 0% 0% / 0.05);
+  --shadow-md: 0px 6px 10px -1px hsl(0 0% 0% / 0.06), 0px 4px 6px -2px hsl(0 0% 0% / 0.05);
+  --shadow-lg: 0px 10px 15px -3px hsl(0 0% 0% / 0.08), 0px 4px 6px -4px hsl(0 0% 0% / 0.05);
+  --shadow-xl: 0px 20px 25px -5px hsl(0 0% 0% / 0.10), 0px 8px 10px -6px hsl(0 0% 0% / 0.05);
+  --shadow-2xl: 0px 25px 50px -12px hsl(0 0% 0% / 0.25);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -93,40 +93,40 @@
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 0 0% 8%;
+  --background: 0 0% 6%;
   --foreground: 0 0% 95%;
-  --border: 0 0% 18%;
-  --card: 0 0% 10%;
+  --border: 0 0% 16%;
+  --card: 0 0% 9%;
   --card-foreground: 0 0% 95%;
-  --card-border: 0 0% 13%;
-  --sidebar: 0 0% 12%;
+  --card-border: 0 0% 14%;
+  --sidebar: 0 0% 8%;
   --sidebar-foreground: 0 0% 95%;
-  --sidebar-border: 0 0% 15%;
-  --sidebar-primary: 0 85% 45%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 0 5% 16%;
+  --sidebar-border: 0 0% 14%;
+  --sidebar-primary: 0 72% 55%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 8% 15%;
   --sidebar-accent-foreground: 0 0% 95%;
-  --sidebar-ring: 0 85% 45%;
-  --popover: 0 0% 14%;
+  --sidebar-ring: 0 72% 55%;
+  --popover: 0 0% 10%;
   --popover-foreground: 0 0% 95%;
-  --popover-border: 0 0% 17%;
-  --primary: 0 85% 32%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 18%;
+  --popover-border: 0 0% 16%;
+  --primary: 0 72% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 15%;
   --secondary-foreground: 0 0% 95%;
-  --muted: 0 4% 17%;
-  --muted-foreground: 0 0% 70%;
-  --accent: 0 8% 16%;
-  --accent-foreground: 0 0% 95%;
-  --destructive: 0 85% 32%;
-  --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 25%;
-  --ring: 0 85% 45%;
-  --chart-1: 0 75% 65%;
-  --chart-2: 15 80% 68%;
-  --chart-3: 30 72% 70%;
-  --chart-4: 350 78% 62%;
-  --chart-5: 10 85% 60%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 60%;
+  --accent: 24 100% 55%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 0 0% 20%;
+  --ring: 0 72% 55%;
+  --chart-1: 0 72% 60%;
+  --chart-2: 24 100% 55%;
+  --chart-3: 45 93% 55%;
+  --chart-4: 280 65% 65%;
+  --chart-5: 200 70% 55%;
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
   --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
@@ -285,4 +285,41 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+}
+
+/* Custom animations for roulette */
+@keyframes spin-wheel {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(var(--spin-degrees, 1800deg));
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px hsl(var(--primary) / 0.8);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.animate-spin-wheel {
+  animation: spin-wheel 4s cubic-bezier(0.17, 0.67, 0.12, 0.99) forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
 }
