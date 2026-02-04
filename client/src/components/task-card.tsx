@@ -14,28 +14,34 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { HitCounter } from "./hit-counter";
 import {
   CATEGORY_COLORS,
   CATEGORY_LABELS,
   INTENSITY_COLORS,
   INTENSITY_LABELS,
   formatDuration,
+  isHittingTask,
 } from "@/lib/tasks";
 import type { Task } from "@shared/schema";
 
 interface TaskCardProps {
   task: Task;
-  onComplete: (rating: number) => void;
+  onComplete: (rating: number, hitCount?: number) => void;
   onSkip: () => void;
+  isPenalty?: boolean;
 }
 
-export function TaskCard({ task, onComplete, onSkip }: TaskCardProps) {
+export function TaskCard({ task, onComplete, onSkip, isPenalty }: TaskCardProps) {
   const [timerActive, setTimerActive] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(task.duration || 0);
   const [timerCompleted, setTimerCompleted] = useState(false);
   const [rating, setRating] = useState(0);
   const [showRating, setShowRating] = useState(false);
+  const [hitCount, setHitCount] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const showHitCounter = isHittingTask(task.category) && task.reps;
 
   const clearTimerInterval = useCallback(() => {
     if (intervalRef.current) {
@@ -70,6 +76,7 @@ export function TaskCard({ task, onComplete, onSkip }: TaskCardProps) {
     setTimerCompleted(false);
     setRating(0);
     setShowRating(false);
+    setHitCount(0);
     clearTimerInterval();
   }, [task.id, task.duration, clearTimerInterval]);
 
@@ -102,7 +109,7 @@ export function TaskCard({ task, onComplete, onSkip }: TaskCardProps) {
   };
 
   const submitRating = () => {
-    onComplete(rating || 3);
+    onComplete(rating || 3, showHitCounter ? hitCount : undefined);
     setShowRating(false);
   };
 
@@ -123,12 +130,19 @@ export function TaskCard({ task, onComplete, onSkip }: TaskCardProps) {
         transition={{ duration: 0.3 }}
         className="w-full max-w-md"
       >
-        <Card className="border-2" style={{ borderColor: CATEGORY_COLORS[task.category] }}>
+        <Card className={`border-2 ${isPenalty ? "border-destructive" : ""}`} style={!isPenalty ? { borderColor: CATEGORY_COLORS[task.category] } : undefined}>
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between gap-4 flex-wrap">
-              <CardTitle className="text-xl font-bold" data-testid="text-task-title">
-                {task.title}
-              </CardTitle>
+              <div className="space-y-1">
+                {isPenalty && (
+                  <Badge variant="destructive" className="mb-1">
+                    PENALTY
+                  </Badge>
+                )}
+                <CardTitle className="text-xl font-bold" data-testid="text-task-title">
+                  {task.title}
+                </CardTitle>
+              </div>
               <div className="flex gap-2 flex-wrap">
                 <Badge
                   style={{ backgroundColor: CATEGORY_COLORS[task.category] }}
@@ -169,6 +183,13 @@ export function TaskCard({ task, onComplete, onSkip }: TaskCardProps) {
                 </div>
               )}
             </div>
+
+            {showHitCounter && task.reps && (
+              <HitCounter 
+                targetReps={task.reps} 
+                onCountChange={setHitCount}
+              />
+            )}
 
             {task.duration && (
               <div className="space-y-3">
@@ -257,17 +278,19 @@ export function TaskCard({ task, onComplete, onSkip }: TaskCardProps) {
 
           {!showRating && (
             <CardFooter className="flex gap-3">
+              {!isPenalty && (
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={onSkip}
+                  data-testid="button-skip"
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Skip
+                </Button>
+              )}
               <Button
-                variant="outline"
-                className="flex-1"
-                onClick={onSkip}
-                data-testid="button-skip"
-              >
-                <X className="w-4 h-4 mr-2" />
-                Skip
-              </Button>
-              <Button
-                className="flex-1"
+                className={isPenalty ? "w-full" : "flex-1"}
                 onClick={handleComplete}
                 data-testid="button-complete"
               >

@@ -200,6 +200,41 @@ export const TASK_DATABASE: Task[] = [
   },
 ];
 
+export const PENALTY_TASKS: Task[] = [
+  {
+    id: "penalty1",
+    title: "Punishment Slaps",
+    description: "Hard slaps as punishment for touching",
+    category: "slapping",
+    intensity: "hard",
+    reps: 15,
+  },
+  {
+    id: "penalty2",
+    title: "Penalty Punches",
+    description: "Strong punches for breaking rules",
+    category: "punching",
+    intensity: "hard",
+    reps: 10,
+  },
+  {
+    id: "penalty3",
+    title: "Squeeze Penalty",
+    description: "Hard squeeze and hold as punishment",
+    category: "squeezing",
+    intensity: "hard",
+    duration: 30,
+  },
+  {
+    id: "penalty4",
+    title: "Flick Punishment",
+    description: "Intense flicks for rule breaking",
+    category: "flicking",
+    intensity: "hard",
+    reps: 20,
+  },
+];
+
 export const CATEGORY_COLORS: Record<TaskCategoryType, string> = {
   punching: "hsl(0, 72%, 55%)",
   slapping: "hsl(24, 100%, 55%)",
@@ -253,6 +288,14 @@ export function getRandomTask(
   }
   
   return filtered[Math.floor(Math.random() * filtered.length)];
+}
+
+export function getRandomPenaltyTask(): Task {
+  return PENALTY_TASKS[Math.floor(Math.random() * PENALTY_TASKS.length)];
+}
+
+export function isHittingTask(category: TaskCategoryType): boolean {
+  return ["punching", "slapping", "flicking"].includes(category);
 }
 
 export function formatDuration(seconds: number): string {
