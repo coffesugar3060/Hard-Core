@@ -4,6 +4,11 @@
 A modern web application for self-challenge enthusiasts. Users spin a roulette wheel to receive random daily tasks with various categories and intensity levels. Features include task completion tracking, history, statistics, and a timer for timed tasks.
 
 ## Recent Changes
+- **Feb 4, 2026**: Bonus modifiers for daily tasks
+  - Balls tied toggle: +2 to rating
+  - Balls shaved toggle: +3 to rating
+  - Clothing status: Dressed (0), Pants only (+1), Fully naked (+2)
+  - Bonuses shown before rating, add to final score
 - **Feb 4, 2026**: Marathon challenges
   - Two marathon types:
     - "Beat Until You Can't" (endurance) - No cumming allowed
